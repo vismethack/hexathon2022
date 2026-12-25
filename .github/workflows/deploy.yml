@@ -1,0 +1,65 @@
+# Publishes the site with fresh ECMWF wave data: on every push to main, and four times a day after a new forecast is out.
+# Publishing is off until the repository has Pages set to "GitHub Actions" and a variable PUBLISH_SITE with the value true.
+name: Waves and site
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    # UTC. A forecast that starts at 00, 06, 12 or 18 is complete about seven to eight hours later.
+    - cron: '43 2,8,14,20 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  test:
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+
+  build:
+    if: vars.PUBLISH_SITE == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run data
+      - run: npm run build
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  deploy:
+    needs: [test, build]
+    # The tests are left out on the schedule; a failed job still stops the site from being published.
+    if: ${{ !cancelled() && needs.build.result == 'success' && needs.test.result != 'failure' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
