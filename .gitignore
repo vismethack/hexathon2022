@@ -1,0 +1,12 @@
+node_modules/
+dist/
+test-results/
+
+# Made by "npm run data", never committed
+public/data/
+
+# IDE and OS files
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini

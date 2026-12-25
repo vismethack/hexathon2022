@@ -1,0 +1,45 @@
+/* The look of the hexagon globe page of the portfolio. */
+:root {
+  --bg: #1e1e1e;
+  --stage: #474747;
+  --text: #f4f8fb;
+  --soft: #e2e2e2;
+  --line: #8c8c8c;
+  --edge: #b9b9b9;
+  --high: #f58a3c;
+  --p: 48px;
+  --display: 'Red Hat Display', system-ui, sans-serif;
+  --body: 'Red Hat Text', system-ui, sans-serif;
+}
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  background: var(--bg);
+}
+body {
+  margin: 0;
+  color: var(--text);
+  font-family: var(--body);
+  font-size: 18px;
+  line-height: 1.5;
+  overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
+}
+a {
+  color: inherit;
+  text-underline-offset: 5px;
+}
+a:focus-visible,
+button:focus-visible,
+input:focus-visible {
+  outline: 3px solid var(--text);
+  outline-offset: 3px;
+}
+@media (max-width: 700px) {
+  :root {
+    --p: 20px;
+  }
+}
